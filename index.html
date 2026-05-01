@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>極・筋肉マーモット：進化する咆哮</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @keyframes muscle-pulse {
+            0%, 100% { transform: scale(1); filter: brightness(1); }
+            50% { transform: scale(1.02); filter: brightness(1.1); }
+        }
+        @keyframes bounce-custom {
+            0%, 100% { transform: translateY(0) scale(0.98, 1.02); }
+            50% { transform: translateY(-40px) scale(1.02, 0.98); }
+        }
+        @keyframes aura-flow {
+            0% { box-shadow: 0 0 20px rgba(251, 146, 60, 0.4); }
+            50% { box-shadow: 0 0 50px rgba(251, 146, 60, 0.8); }
+            100% { box-shadow: 0 0 20px rgba(251, 146, 60, 0.4); }
+        }
+        .animate-scream-bounce {
+            animation: bounce-custom 0.4s infinite;
+        }
+        .animate-aura {
+            animation: aura-flow 2s infinite;
+        }
+        .muscle-transition {
+            transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .marmot-svg {
+            filter: drop-shadow(0 20px 30px rgba(0,0,0,0.15));
+        }
+    </style>
+</head>
+<body class="bg-zinc-200 font-sans text-slate-800 min-h-screen flex flex-col items-center p-4">
+
+    <div id="app" class="w-full max-w-md flex flex-col items-center">
+        <!-- Header -->
+        <header class="w-full flex justify-between items-center mb-6 bg-white/90 backdrop-blur-md p-4 rounded-3xl shadow-md border border-zinc-300">
+            <div class="flex items-center gap-3">
+                <div class="bg-orange-600 p-2 rounded-2xl shadow-md">
+                    <i class="fas fa-dumbbell text-white text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold text-zinc-900 leading-none tracking-tight">アルプスの鉄腕</h1>
+                    <p id="status-text" class="text-[10px] text-orange-600 font-bold uppercase tracking-[0.2em] mt-1">Status: Training</p>
+                </div>
+            </div>
+            <div class="bg-zinc-900 text-white px-4 py-1 rounded-2xl flex flex-col items-center">
+                <span class="text-[8px] font-black uppercase opacity-60">Level</span>
+                <span id="level-display" class="text-xl font-black leading-none">1</span>
+            </div>
+        </header>
+
+        <!-- Main Display Area -->
+        <div id="display-area" class="relative w-full h-[520px] bg-gradient-to-b from-orange-50 via-white to-zinc-300 rounded-[3rem] shadow-2xl overflow-hidden flex items-end justify-center mb-6 border-8 border-white transition-all duration-500">
+            
+            <!-- Scream Bubble -->
+            <div id="scream-bubble" class="absolute top-12 left-1/2 -translate-x-1/2 z-30 hidden scale-110">
+                <div class="bg-white px-8 py-4 rounded-2xl shadow-2xl border-4 border-zinc-900 relative">
+                    <span id="scream-text" class="text-4xl font-black text-zinc-900 italic tracking-tighter">MASCLE!!</span>
+                </div>
+            </div>
+
+            <!-- Marmot Container -->
+            <div id="marmot-container" class="relative muscle-transition cursor-pointer mb-6" style="transform-origin: bottom center;">
+                <svg width="340" height="420" viewBox="0 0 340 420" class="marmot-svg">
+                    <defs>
+                        <linearGradient id="bodyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#8D6E63" />
+                            <stop offset="30%" stop-color="#A1887F" />
+                            <stop offset="100%" stop-color="#5D4037" />
+                        </linearGradient>
+                        <linearGradient id="mouthInside" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#000" />
+                            <stop offset="100%" stop-color="#B71C1C" />
+                        </linearGradient>
+                    </defs>
+
+                    <!-- Ears -->
+                    <ellipse cx="130" cy="65" rx="10" ry="12" fill="#5D4037" />
+                    <ellipse cx="210" cy="65" rx="10" ry="12" fill="#5D4037" />
+
+                    <!-- Main Body Base -->
+                    <path d="M170 45 C 110 45, 85 95, 80 170 C 75 270, 95 380, 170 385 C 245 385, 265 270, 260 170 C 255 95, 230 45, 170 45" fill="url(#bodyGrad)" />
+                    
+                    <!-- MUSCLES -->
+                    <g id="muscle-group" class="muscle-transition" style="transform-origin: center 200px; transform: scale(0);">
+                        <path d="M120 180 Q 170 160, 220 180 Q 220 230, 170 240 Q 120 230, 120 180" fill="#6D4C41" stroke="#3E2723" stroke-width="1" />
+                        <line x1="170" y1="180" x2="170" y2="235" stroke="#3E2723" stroke-width="2" opacity="0.3" />
+                        <rect x="150" y="250" width="40" height="15" rx="5" fill="#6D4C41" opacity="0.5" />
+                        <rect x="150" y="270" width="40" height="15" rx="5" fill="#6D4C41" opacity="0.5" />
+                        <circle cx="85" cy="200" r="25" fill="#6D4C41" stroke="#3E2723" stroke-width="1" />
+                        <circle cx="255" cy="200" r="25" fill="#6D4C41" stroke="#3E2723" stroke-width="1" />
+                    </g>
+
+                    <!-- Arms -->
+                    <path id="arm-l" d="M95 180 Q 70 230, 110 260" fill="none" stroke="#4E342E" stroke-width="15" stroke-linecap="round" class="muscle-transition" />
+                    <path id="arm-r" d="M245 180 Q 270 230, 230 260" fill="none" stroke="#4E342E" stroke-width="15" stroke-linecap="round" class="muscle-transition" />
+
+                    <!-- Eyes (REAL FACE - UNCHANGED) -->
+                    <g id="marmot-eyes">
+                        <circle cx="140" cy="115" r="7" fill="#1A1A1A" />
+                        <circle cx="200" cy="115" r="7" fill="#1A1A1A" />
+                        <circle cx="142" cy="112" r="2.5" fill="#FFF" opacity="0.8" />
+                        <circle cx="202" cy="112" r="2.5" fill="#FFF" opacity="0.8" />
+                    </g>
+
+                    <!-- Muzzle (UNCHANGED) -->
+                    <g transform="translate(170, 140)">
+                        <path d="M-18 -10 Q 0 -22, 18 -10 Q 20 10, 0 14 Q -20 10, -18 -10" fill="#3E2723" opacity="0.9" />
+                        <path d="M-6 -10 Q 0 -14, 6 -10 Q 6 -5, 0 -3 Q -6 -5, -6 -10" fill="#1A1A1A" />
+                    </g>
+                    
+                    <!-- The Low Mouth (UNCHANGED) -->
+                    <path id="marmot-mouth-closed" d="M162 165 Q 170 169, 178 165" fill="none" stroke="#1A1A1A" stroke-width="2" stroke-linecap="round" />
+
+                    <!-- Open Mouth (Screaming) -->
+                    <g id="marmot-mouth-open" class="hidden">
+                        <ellipse cx="170" cy="190" rx="18" ry="28" fill="url(#mouthInside)" />
+                        <rect x="162" y="162" width="6" height="8" fill="#FFF" rx="1" />
+                        <rect x="172" y="162" width="6" height="8" fill="#FFF" rx="1" />
+                    </g>
+
+                    <!-- Feet -->
+                    <path d="M120 380 Q 120 395, 150 395 L 150 375 Z" fill="#3E2723" />
+                    <path d="M220 380 Q 220 395, 190 395 L 190 375 Z" fill="#3E2723" />
+                </svg>
+            </div>
+        </div>
+
+        <!-- Progress Card -->
+        <div class="w-full bg-white rounded-[2.5rem] shadow-xl p-6 mb-6 border border-zinc-200">
+            <div class="flex justify-between items-center mb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center">
+                        <i class="fas fa-bolt text-orange-600"></i>
+                    </div>
+                    <div>
+                        <span id="steps-display" class="text-3xl font-black text-zinc-900 tracking-tighter">0</span>
+                        <span class="text-xs font-bold text-zinc-400 ml-1">STEPS</span>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <div class="text-[10px] font-black text-zinc-400 uppercase tracking-widest">Muscle & Voice</div>
+                    <div id="growth-percent" class="text-sm font-bold text-orange-600">0%</div>
+                </div>
+            </div>
+            
+            <div class="relative w-full h-5 bg-zinc-100 rounded-full mb-4 overflow-hidden shadow-inner border border-zinc-200">
+                <div id="progress-bar" class="h-full bg-gradient-to-r from-orange-400 via-orange-600 to-red-700 transition-all duration-1000 ease-out shadow-lg" style="width: 0%"></div>
+            </div>
+
+            <p id="action-text" class="text-xs text-zinc-600 font-medium text-center py-2 bg-zinc-50 rounded-xl">
+                歩くたびに、怒涛の連続咆哮が轟きます！
+            </p>
+        </div>
+
+        <!-- Controls -->
+        <div class="w-full grid grid-cols-2 gap-4 mb-8">
+            <button onclick="addSteps(500)" class="bg-white hover:bg-zinc-50 text-zinc-800 font-black py-4 rounded-3xl transition-all shadow-md border border-zinc-200 active:scale-95">
+                +500歩
+            </button>
+            <button onclick="addSteps(2000)" class="bg-zinc-900 hover:bg-black text-white font-black py-4 rounded-3xl shadow-xl transition-all active:scale-95">
+                +2000歩
+            </button>
+        </div>
+
+        <!-- Scream Button -->
+        <div class="w-full flex flex-col items-center">
+            <button id="scream-btn" onclick="handleScream()" class="hidden p-5 rounded-full shadow-2xl flex items-center justify-center gap-3 w-64 transition-all bg-orange-600 hover:bg-orange-700 animate-pulse text-white">
+                <i class="fas fa-microphone-alt text-xl"></i>
+                <span id="scream-btn-text" class="text-sm font-black uppercase tracking-[0.2em]">PUMP SCREAM</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let steps = 0;
+        let isPlayingSound = false;
+        const apiKey = ""; 
+
+        const stepsDisplay = document.getElementById('steps-display');
+        const progressBar = document.getElementById('progress-bar');
+        const statusText = document.getElementById('status-text');
+        const marmotContainer = document.getElementById('marmot-container');
+        const mouthClosed = document.getElementById('marmot-mouth-closed');
+        const mouthOpen = document.getElementById('marmot-mouth-open');
+        const screamBubble = document.getElementById('scream-bubble');
+        const screamText = document.getElementById('scream-text');
+        const screamBtn = document.getElementById('scream-btn');
+        const screamBtnText = document.getElementById('scream-btn-text');
+        const levelDisplay = document.getElementById('level-display');
+        const muscleGroup = document.getElementById('muscle-group');
+        const displayArea = document.getElementById('display-area');
+        const armL = document.getElementById('arm-l');
+        const armR = document.getElementById('arm-r');
+
+        function getEvolutionState(lvl) {
+            if (lvl >= 10) return { label: "GODLIKE ROAR", prompt: "God-like, earth-shaking, majestic roar with divine reverb: AAAAAAAAAAAAAAAAAAA!!!!", text: "OH MY GOD!!", times: 100 };
+            if (lvl >= 7) return { label: "ALPHA SCREAM", prompt: "Very deep, powerful, long mountain alpha predator scream: AAAAAAAAAAAAAAAAAAA!!!!", text: "ULTRAAAA!!", times: 50 };
+            if (lvl >= 4) return { label: "BUFF SHOUT", prompt: "Strong, energetic, mature male marmot scream: AAAAAHHHH!!", text: "YEAHHHHH!!", times: 20 };
+            return { label: "BABY SQUEAK", prompt: "Small, cute, slightly high-pitched marmot squeak: ah!", text: "AH!", times: 10 };
+        }
+
+        function updateUI() {
+            stepsDisplay.innerText = steps.toLocaleString();
+            const levelTarget = 10000;
+            const progress = Math.min((steps / levelTarget) * 100, 100);
+            progressBar.style.width = `${progress}%`;
+            document.getElementById('growth-percent').innerText = `${Math.floor(progress)}%`;
+            
+            const lvl = Math.floor(steps / 1000) + 1;
+            levelDisplay.innerText = lvl;
+
+            const state = getEvolutionState(lvl);
+            screamBtnText.innerText = state.label;
+
+            // 筋肉の成長（0.0 -> 1.6）
+            const muscleScale = Math.min(progress / 60, 1.6); 
+            muscleGroup.style.transform = `scale(${muscleScale})`;
+            
+            const strokeWidth = 15 + (progress / 10);
+            armL.setAttribute('stroke-width', strokeWidth);
+            armR.setAttribute('stroke-width', strokeWidth);
+
+            if (steps >= 1000) {
+                screamBtn.classList.remove('hidden');
+                statusText.innerText = `Status: Lv.${lvl} Evolution`;
+            }
+
+            if (lvl >= 10) {
+                displayArea.classList.add('animate-aura');
+                statusText.innerText = 'Status: Mountain God';
+            }
+        }
+
+        function addSteps(amount) {
+            steps += amount;
+            updateUI();
+            playScreamSound(); // 歩数が追加されるたびに自動で叫ぶ
+        }
+
+        async function playScreamSound() {
+            if (isPlayingSound) return;
+            isPlayingSound = true;
+            screamBtn.disabled = true;
+
+            const lvl = parseInt(levelDisplay.innerText);
+            const state = getEvolutionState(lvl);
+            screamText.innerText = state.text;
+
+            try {
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: `Say in a ${state.prompt}` }] }],
+                        generationConfig: { 
+                            responseModalities: ["AUDIO"],
+                            speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: lvl > 5 ? "Puck" : "Kore" } } } 
+                        }
+                    })
+                });
+
+                const result = await response.json();
+                const audioData = result.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
+
+                if (audioData) {
+                    const audioBytes = Uint8Array.from(atob(audioData), c => c.charCodeAt(0));
+                    const wavData = createWavFile(audioBytes.buffer, 24000);
+                    
+                    let playCount = 0;
+                    const maxPlays = state.times; // レベルに応じた回数連続で叫ぶ
+                    
+                    const progress = Math.min((steps / 10000) * 100, 100);
+                    const baseScale = Math.min(progress / 60, 1.6);
+
+                    const playAudio = async () => {
+                        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                        const audioBuffer = await audioCtx.decodeAudioData(wavData.slice(0));
+                        
+                        const source = audioCtx.createBufferSource();
+                        source.buffer = audioBuffer;
+                        
+                        const gainNode = audioCtx.createGain();
+                        gainNode.gain.value = 6.0; // 音量を6倍に増幅！
+                        
+                        source.connect(gainNode);
+                        gainNode.connect(audioCtx.destination);
+                        
+                        screamBubble.classList.remove('hidden');
+                        mouthClosed.classList.add('hidden');
+                        mouthOpen.classList.remove('hidden');
+                        
+                        // 筋肉アニメーションを一度リセット
+                        muscleGroup.style.transition = "none";
+                        muscleGroup.style.transform = `scale(${baseScale})`;
+                        muscleGroup.style.filter = "none";
+                        
+                        // わずかに遅延させて毎回パンプアップさせる
+                        requestAnimationFrame(() => {
+                            requestAnimationFrame(() => {
+                                muscleGroup.style.transition = "all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)";
+                                muscleGroup.style.filter = "brightness(1.5) saturate(1.5)";
+                                muscleGroup.style.transform = `scale(${baseScale + 0.2})`;
+                            });
+                        });
+                        
+                        marmotContainer.classList.add('animate-scream-bounce');
+
+                        source.onended = () => {
+                            playCount++;
+                            // いったん口を閉じて弾むのをやめる（息継ぎ）
+                            mouthClosed.classList.remove('hidden');
+                            mouthOpen.classList.add('hidden');
+                            marmotContainer.classList.remove('animate-scream-bounce');
+                            
+                            if (playCount < maxPlays) {
+                                // 50ms間隔で限界まで連続で叫ぶ
+                                setTimeout(playAudio, 50); 
+                            } else {
+                                resetScreamUI();
+                            }
+                        };
+                        source.start(0);
+                    };
+                    
+                    playAudio(); // 連続再生スタート
+                } else {
+                    resetScreamUI();
+                }
+            } catch (error) {
+                console.error(error);
+                resetScreamUI();
+            }
+        }
+
+        function resetScreamUI() {
+            isPlayingSound = false;
+            screamBubble.classList.add('hidden');
+            mouthClosed.classList.remove('hidden');
+            mouthOpen.classList.add('hidden');
+            muscleGroup.style.filter = "none";
+            updateUI(); 
+            marmotContainer.classList.remove('animate-scream-bounce');
+            screamBtn.disabled = false;
+        }
+
+        function handleScream() {
+            if (steps >= 1000) playScreamSound();
+        }
+
+        function createWavFile(pcmData, sampleRate) {
+            const buffer = new ArrayBuffer(44 + pcmData.byteLength);
+            const view = new DataView(buffer);
+            const writeString = (offset, string) => {
+                for (let i = 0; i < string.length; i++) view.setUint8(offset + i, string.charCodeAt(i));
+            };
+            writeString(0, 'RIFF');
+            view.setUint32(4, 36 + pcmData.byteLength, true);
+            writeString(8, 'WAVE');
+            writeString(12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true);
+            view.setUint16(22, 1, true);
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, sampleRate * 2, true);
+            view.setUint16(32, 2, true);
+            view.setUint16(34, 16, true);
+            writeString(36, 'data');
+            view.setUint32(40, pcmData.byteLength, true);
+            new Uint8Array(buffer, 44).set(new Uint8Array(pcmData));
+            return buffer;
+        }
+
+        marmotContainer.addEventListener('click', handleScream);
+        updateUI();
+    </script>
+</body>
+</html>
